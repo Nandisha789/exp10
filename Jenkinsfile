@@ -3,7 +3,8 @@ pipeline {
 
     environment {
         REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-app"
+        IMAGE_NAME = "student-demo-app"
+        PYTHON = "C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
     }
 
     stages {
@@ -16,8 +17,8 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                bat 'python --version'
-                bat 'python app.py'
+                bat '"%PYTHON%" --version'
+                bat '"%PYTHON%" test.py'
             }
         }
 
@@ -32,16 +33,34 @@ pipeline {
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
             }
         }
+
+        stage('5. Verify Image in Registry') {
+            steps {
+                bat "curl http://localhost:5000/v2/${IMAGE_NAME}/tags/list"
+            }
+        }
+
+        stage('6. Delete Local Image') {
+            steps {
+                bat "docker rmi ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            }
+        }
+
+        stage('7. Pull Image from Registry') {
+            steps {
+                bat "docker pull ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            }
+        }
     }
 
     post {
         success {
-            echo "Pipeline succeeded!"
-            echo "Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} pushed successfully."
+            echo "SUCCESS: Pipeline completed!"
+            echo "Docker image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
         }
 
         failure {
-            echo "Pipeline failed! Check the console output."
+            echo "ERROR: Pipeline failed. Check Console Output."
         }
     }
 }
