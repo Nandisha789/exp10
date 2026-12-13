@@ -34,7 +34,7 @@ pipeline {
             }
         }
 
-        stage('5. Verify Image in Registry') {
+        stage('5. Verify Registry') {
             steps {
                 bat "curl http://localhost:5000/v2/${IMAGE_NAME}/tags/list"
             }
@@ -55,12 +55,11 @@ pipeline {
 
     post {
         success {
-            echo "SUCCESS: Pipeline completed!"
-            echo "Docker image: ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+            echo "Pipeline completed successfully!"
         }
 
         failure {
-            echo "ERROR: Pipeline failed. Check Console Output."
+            echo "Pipeline failed. Check Console Output."
         }
     }
 }
